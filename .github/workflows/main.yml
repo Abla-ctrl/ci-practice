@@ -1,7 +1,9 @@
 name: CI # name shown in the Actions tab
 on:
   push: # run on every push…
+   branches: [main]
   pull_request: # …and on every PR
+    branches: [main]
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
