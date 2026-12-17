@@ -1,12 +1,13 @@
-name: CI # name shown in the Actions tab
+name: CI
 on:
-  push: # run on every push…
-   branches: [main]
-  pull_request: # …and on every PR
+  push:
+    branches: [main]
+  pull_request:
     branches: [main]
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,19 +19,40 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3   # save the dist folder
-        with: { path: dist }
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: dist }
 
-  deploy:
-    needs: build                                 # only runs if build passed
+  deploy-test:
+    needs: build
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      name: test
+      url: ${{ steps.deploy.outputs.url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
       - id: deploy
-        uses: actions/deploy-pages@v4
+        run: |
+          npx -y netlify-cli deploy --dir=dist --prod --site="$NETLIFY_SITE_ID" --json > out.json
+          echo "url=$(jq -r .url out.json)" >> "$GITHUB_OUTPUT"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+
+  deploy-prod:
+    needs: deploy-test
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - id: deploy
+        run: |
+          npx -y netlify-cli deploy --dir=dist --prod --site="$NETLIFY_SITE_ID" --json > out.json
+          echo "url=$(jq -r .url out.json)" >> "$GITHUB_OUTPUT"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
