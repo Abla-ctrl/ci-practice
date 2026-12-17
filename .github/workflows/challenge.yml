@@ -18,7 +18,7 @@ jobs:
 
   deploy-test:
     needs: build
-    if: github.ref == 'refs/heads/challenge'
+    if: github.ref == 'refs/heads/chalenge' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: tests
     steps:
