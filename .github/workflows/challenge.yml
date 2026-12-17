@@ -1,0 +1,29 @@
+name: Challenge
+on:
+  push:
+    branch: [challenge]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: build }
+
+  deploy-test:
+    needs: build
+    if: github.ref == 'refs/heads/challenge'
+    runs-on: ubuntu-latest
+    environment: tests
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - run: npx -y netlify-cli deploy --no-build --dir=dist --site="$NETLIFY_SITE_ID"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
