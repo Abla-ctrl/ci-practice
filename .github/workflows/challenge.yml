@@ -11,10 +11,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build
       - run: npm test
+      - run: npm run build
       - uses: actions/upload-artifact@v4
-        with: { name: site, path: build }
+        with: { name: site, path: dist }
 
   deploy-test:
     needs: build
