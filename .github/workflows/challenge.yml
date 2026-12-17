@@ -26,5 +26,5 @@ jobs:
         with: { name: site, path: dist }
       - run: npx -y netlify-cli deploy --no-build --dir=dist --site="$NETLIFY_SITE_ID"
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
