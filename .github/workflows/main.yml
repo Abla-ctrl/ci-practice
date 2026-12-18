@@ -56,3 +56,29 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+  preview:
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - id: deploy
+        run: |
+          npx -y netlify-cli deploy --no-build --dir=dist --site="$NETLIFY_SITE_ID" \
+            --alias="pr-${{ github.event.number }}" --json > out.json
+          echo "url=$(jq -r .deploy_url out.json)" >> "$GITHUB_OUTPUT"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+      - run: |
+          gh pr comment ${{ github.event.number }} --repo ${{ github.repository }} \
+            --edit-last --create-if-none \
+            --body "🚀 Preview ready: ${{ steps.deploy.outputs.url }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
