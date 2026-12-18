@@ -34,7 +34,7 @@ jobs:
         with: { name: site, path: dist }
       - id: deploy
         run: |
-          npx -y netlify-cli deploy --dir=dist --prod --site="$NETLIFY_SITE_ID" --json > out.json
+          npx -y netlify-cli deploy --no-build --dir=dist --prod --site="$NETLIFY_SITE_ID" --json > out.json
           echo "url=$(jq -r .url out.json)" >> "$GITHUB_OUTPUT"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -51,7 +51,7 @@ jobs:
         with: { name: site, path: dist }
       - id: deploy
         run: |
-          npx -y netlify-cli deploy --dir=dist --prod --site="$NETLIFY_SITE_ID" --json > out.json
+          npx -y netlify-cli deploy --no-build  --dir=dist --prod --site="$NETLIFY_SITE_ID" --json > out.json
           echo "url=$(jq -r .url out.json)" >> "$GITHUB_OUTPUT"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
