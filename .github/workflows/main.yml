@@ -80,5 +80,7 @@ jobs:
           gh pr comment ${{ github.event.number }} --repo ${{ github.repository }} \
             --edit-last --create-if-none \
             --body "🚀 Preview ready: ${{ steps.deploy.outputs.url }}"
+      - run: cat "$GITHUB_EVENT_PATH"
         env:
           GH_TOKEN: ${{ github.token }}
+            
