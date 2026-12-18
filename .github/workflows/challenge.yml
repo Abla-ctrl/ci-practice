@@ -1,7 +1,7 @@
 name: Challenge
 on:
   push:
-    branch: [chalenge]
+    branches: [chalenge]
 
 jobs:
   build:
